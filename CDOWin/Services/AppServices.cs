@@ -146,7 +146,7 @@ public static class AppServices {
         var sw = Stopwatch.StartNew();
 
         var tasks = new List<Task> {
-            DataCoordinator.GetClientsAsync(),
+            DataCoordinator.GetClientsAsync(null, true),
             DataCoordinator.GetCounselorsAsync(),
             DataCoordinator.GetEmployerSummariesAsync(),
             DataCoordinator.GetRemindersAsync(),

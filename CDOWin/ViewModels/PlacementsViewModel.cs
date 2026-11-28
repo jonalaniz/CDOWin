@@ -173,7 +173,9 @@ public partial class PlacementsViewModel : ObservableObject {
 
     private void RemoveDeletedPlacement(int id) {
         // Update our cache
-        _ = _dataCoordinator.GetClientsAsync(force: true);
+
+        // TODO: Create a service for this.
+        // _ = _dataCoordinator.GetClientsAsync(force: true);
 
         if (Filtered.FirstOrDefault(p => p.Id == id) is PlacementSummary placement) {
             Filtered.Remove(placement);

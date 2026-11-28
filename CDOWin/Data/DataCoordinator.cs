@@ -29,7 +29,7 @@ public class DataCoordinator {
     // =========================
     // Public Fields
     // =========================
-    public CachedList<ClientSummary> Clients { get; } = new();
+    public CachedList<ClientStub> Clients { get; } = new();
     public CachedList<CounselorSummary> Counselors { get; } = new();
     public CachedList<EmployerSummary> Employers { get; } = new();
     public CachedList<PlacementSummary> Placements { get; } = new();
@@ -84,9 +84,9 @@ public class DataCoordinator {
     // =========================
     // Update Methods
     // =========================
-    public async Task<IReadOnlyList<ClientSummary>> GetClientsAsync(bool force = false) {
+    public async Task<IReadOnlyList<ClientStub>> GetClientsAsync(string? query, bool active, bool force = false) {
         if (force || Clients.IsStale(ClientTTL)) {
-            var data = await _clients.GetAllClientSummariesAsync();
+            var data = await _clients.GetClientStubsAsync(query, active);
             if (data != null) Clients.Update(data);
         }
 

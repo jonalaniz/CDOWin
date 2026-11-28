@@ -16,8 +16,11 @@ public class ClientService(INetworkService network) : IClientService {
         return _network.GetAsync<List<ClientDetail>>(Endpoints.Clients);
     }
 
-    public Task<List<ClientSummary>?> GetAllClientSummariesAsync() {
-        return _network.GetAsync<List<ClientSummary>>(Endpoints.Clients);
+    public Task<List<ClientStub>?> GetClientStubsAsync(string? query, bool active) {
+        var endpoint = Endpoints.Clients + $"?";
+        if (active == true) { endpoint += $"active={active}&"; }
+        if (!query.IsWhiteSpace()) { endpoint += $"query={query}"; }
+        return _network.GetAsync<List<ClientStub>>(endpoint);
     }
 
     public Task<ClientDetail?> GetClientAsync(int id, CancellationToken ct = default) {

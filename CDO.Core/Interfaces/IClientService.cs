@@ -9,7 +9,7 @@ public interface IClientService {
     // -----------------------------
     // GET Methods
     // -----------------------------
-    public Task<List<ClientSummary>?> GetAllClientSummariesAsync();
+    public Task<List<ClientStub>?> GetClientStubsAsync(string? query, bool active);
 
     public Task<List<ClientDetail>?> GetAllClientsAsync();
 

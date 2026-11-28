@@ -43,13 +43,13 @@ public partial class ClientsViewModel : ObservableObject {
     // =========================
 
     [ObservableProperty]
-    public partial ObservableCollection<ClientSummary> Filtered { get; private set; } = [];
+    public partial ObservableCollection<ClientStub> Filtered { get; private set; } = [];
 
     [ObservableProperty]
     public partial ClientDetail? Selected { get; set; }
 
     [ObservableProperty]
-    public partial ClientSummary? SelectedSummary { get; set; }
+    public partial ClientStub? SelectedStub { get; set; }
 
     [ObservableProperty]
     public partial ObservableCollection<SADetail> Invoices { get; private set; } = [];
@@ -61,7 +61,7 @@ public partial class ClientsViewModel : ObservableObject {
     public partial string SearchQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsFiltered { get; set; } = true;
+    public partial bool FilterByActive { get; set; } = true;
 
     // Notes Specific
     [ObservableProperty]
@@ -94,14 +94,14 @@ public partial class ClientsViewModel : ObservableObject {
     // =========================
     // Property Change Methods
     // =========================
-    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync();
+    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync(true);
     partial void OnNotesSearchQueryChanged(string value) => ApplyNotesFilter();
-    partial void OnIsFilteredChanged(bool value) => _ = RefreshAsync();
+    partial void OnFilterByActiveChanged(bool value) => _ = RefreshAsync(true);
 
-    private void OnRequestSelectedClientChange(int clientId) {
+    private async void OnRequestSelectedClientChange(int clientId) {
         if (Selected != null && Selected.Id == clientId) return;
+        await LoadSelectedClientAsync(clientId);
         SearchQuery = string.Empty;
-        _ = LoadSelectedClientAsync(clientId);
     }
 
     partial void OnSelectedChanged(ClientDetail? value) {
@@ -124,14 +124,8 @@ public partial class ClientsViewModel : ObservableObject {
     // Public Methods
     // =========================
     public void NotifyNewReminderCreated() => _selectionService.NotifyNewReminderCreated();
-
-    public void RequestCounselor(int counselorID) {
-        _counselorSelectionService.RequestSelectedCounselor(counselorID);
-    }
-
-    public void RequestPlacement(int placementID) {
-        _placementSelectionService.RequestSelectedPlacement(placementID);
-    }
+    public void RequestCounselor(int counselorID) => _counselorSelectionService.RequestSelectedCounselor(counselorID);
+    public void RequestPlacement(int placementID) => _placementSelectionService.RequestSelectedPlacement(placementID);
 
     // =========================
     // Get Methods
@@ -157,7 +151,7 @@ public partial class ClientsViewModel : ObservableObject {
         var result = await _service.MarkClientActiveAsync(id);
 
         // Update our cache silently so data is in sync with active status
-        _ = _dataCoordinator.GetClientsAsync(force: true);
+        _ = _dataCoordinator.GetClientsAsync(SearchQuery, FilterByActive, force: true);
 
         return result;
     }
@@ -167,19 +161,14 @@ public partial class ClientsViewModel : ObservableObject {
         var result = await _service.MarkClientInactiveAsync(id);
 
         // Update our cache silently so data is in sync with active status
-        _ = _dataCoordinator.GetClientsAsync(force: true);
+        _ = _dataCoordinator.GetClientsAsync(SearchQuery, FilterByActive, force: true);
 
         return result;
     }
 
-    public async Task<Result> MarkClientTTW(int id) {
-        return await _service.MarkClientTTWAsync(id);
-    }
+    public async Task<Result> MarkClientTTW(int id) => await _service.MarkClientTTWAsync(id);
 
-    public async Task<Result> UnmarkClientTTW(int id) {
-        return await _service.UnMarkClientTTWAsync(id);
-    }
-
+    public async Task<Result> UnmarkClientTTW(int id) => await _service.UnMarkClientTTWAsync(id);
 
     // Update Methods
     public async Task<Result> UpdateClientAsync(ClientUpdate update) {
@@ -237,6 +226,7 @@ public partial class ClientsViewModel : ObservableObject {
 
     public async Task RefreshAsync(bool force = false) {
         _filterCts?.Cancel();
+        _filterCts?.Dispose();
         _filterCts = new CancellationTokenSource();
         var token = _filterCts.Token;
 
@@ -244,30 +234,15 @@ public partial class ClientsViewModel : ObservableObject {
             await Task.Delay(150, token);
             if (token.IsCancellationRequested) return;
 
-            var snapshot = await _dataCoordinator.GetClientsAsync(force);
+            // Here we will add the active & searchQuery
+            var query = SearchQuery.Trim();
+            var snapshot = await _dataCoordinator.GetClientsAsync(query, FilterByActive, force);
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = Selected?.Id;
 
-            snapshot = IsFiltered ? snapshot.Where(i => i.Active == true).ToList() : snapshot;
-
-            if (!string.IsNullOrWhiteSpace(SearchQuery)) {
-                var query = SearchQuery.Trim();
-                snapshot = snapshot.Where(c =>
-                (c.FirstName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.LastName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.Id.ToString() ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.FormattedAddress ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.Phone ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.Phone2 ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.Phone3 ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.EmploymentGoal ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (c.CaseID ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                ).ToList();
-            }
-
             OnUI(() => {
-                Filtered = new ObservableCollection<ClientSummary>(snapshot);
+                Filtered = new ObservableCollection<ClientStub>(snapshot);
                 ReSelect(previousSelection);
             });
         } catch (OperationCanceledException) { }
@@ -300,12 +275,12 @@ public partial class ClientsViewModel : ObservableObject {
 
     private void RemoveDeletedClient(int id) {
         // Update our cache
-        _ = _dataCoordinator.GetClientsAsync(force: true);
+        _ = _dataCoordinator.GetClientsAsync(SearchQuery, FilterByActive, force: true);
 
-        if (Filtered.FirstOrDefault(c => c.Id == id) is ClientSummary client) {
+        if (Filtered.FirstOrDefault(c => c.Id == id) is ClientStub client) {
             Filtered.Remove(client);
             Selected = null;
-            SelectedSummary = null;
+            SelectedStub = null;
         }
 
         _invalidationService.InvalidateClients();
@@ -316,13 +291,13 @@ public partial class ClientsViewModel : ObservableObject {
         if (Selected == null) return;
 
         // Update the cache
-        _ = _dataCoordinator.GetClientsAsync();
+        _ = _dataCoordinator.GetClientsAsync(SearchQuery, FilterByActive);
 
         // Update our filter
-        if (Filtered.FirstOrDefault(c => c.Id == Selected.Id) is ClientSummary client) {
+        if (Filtered.FirstOrDefault(c => c.Id == Selected.Id) is ClientStub client) {
             var i = Filtered.IndexOf(client);
             Filtered[i] = Selected.AsSummary();
-            SelectedSummary = Filtered[i];
+            SelectedStub = Filtered[i];
         }
     }
 
@@ -333,7 +308,7 @@ public partial class ClientsViewModel : ObservableObject {
 
     private void ReSelect(int? id) {
         if (id == null) return;
-        if (Filtered.FirstOrDefault(c => c.Id == id) is ClientSummary selected)
-            SelectedSummary = selected;
+        if (Filtered.FirstOrDefault(c => c.Id == id) is ClientStub selected)
+            SelectedStub = selected;
     }
 }

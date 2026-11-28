@@ -71,7 +71,7 @@ public sealed partial class ClientsPage : Page {
     }
 
     private void ListView_ItemClick(object sender, ItemClickEventArgs e) {
-        var selection = (ClientSummary)e.ClickedItem;
+        var selection = (ClientStub)e.ClickedItem;
         _ = _viewModel.LoadSelectedClientAsync(selection.Id);
     }
 }

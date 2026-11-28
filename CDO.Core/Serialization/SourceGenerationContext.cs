@@ -20,6 +20,7 @@ namespace CDO.Core.Serialization;
 
 [JsonSerializable(typeof(ClientSummary))]
 [JsonSerializable(typeof(List<ClientSummary>))]
+[JsonSerializable(typeof(List<ClientStub>))]
 
 [JsonSerializable(typeof(ClientNote))]
 [JsonSerializable(typeof(List<ClientNote>))]

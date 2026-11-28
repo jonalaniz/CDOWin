@@ -118,8 +118,8 @@ public record class ClientDetail(
 
     public string? FormattedStartDate => StartDate?.ToString(format: "MM/dd/yyyy");
 
-    public ClientSummary AsSummary() {
-        return new ClientSummary(
+    public ClientStub AsSummary() {
+        return new ClientStub(
             Id,
             FirstName,
             LastName,
@@ -129,13 +129,7 @@ public record class ClientDetail(
             TTW,
             Address1,
             Address2,
-            Zip,
-            CounselorReference?.Name,
-            Phone1,
-            Phone2,
-            Phone3,
-            EmploymentGoal,
-            CaseID
+            Zip
             );
     }
 

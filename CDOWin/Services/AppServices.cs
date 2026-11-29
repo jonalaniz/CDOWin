@@ -147,7 +147,7 @@ public static class AppServices {
 
         var tasks = new List<Task> {
             DataCoordinator.GetClientsAsync(null, true),
-            DataCoordinator.GetCounselorsAsync(),
+            DataCoordinator.GetCounselorsAsync(null),
             DataCoordinator.GetEmployerSummariesAsync(),
             DataCoordinator.GetRemindersAsync(),
         };
@@ -171,7 +171,7 @@ public static class AppServices {
     }
 
     public static CreateClientViewModel CreateClientViewModel() {
-        return new CreateClientViewModel(ClientService);
+        return new CreateClientViewModel(CounselorService, ClientService);
     }
 
     public static CreateNoteViewModel CreateNoteViewModel(int id) {

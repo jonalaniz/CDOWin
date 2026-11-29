@@ -1,4 +1,5 @@
 using CDO.Core.DTOs.Counselors;
+using CDO.Core.Interfaces;
 using CDO.Core.Models;
 using CDOWin.Extensions;
 using CDOWin.Services;
@@ -19,7 +20,7 @@ public sealed partial class CreateClient : Page {
     // Dependencies
     // =========================
     private readonly CreateClientViewModel _viewModel;
-    private List<CounselorSummary> _counselors = [];
+    private readonly ICounselorService _service;
     private readonly List<State> _states = AppServices.StatesViewModel.GetStates();
 
 
@@ -30,7 +31,7 @@ public sealed partial class CreateClient : Page {
     public CreateClient(CreateClientViewModel viewModel) {
         _viewModel = viewModel;
         InitializeComponent();
-        GetCounselorSummaries();
+        _viewModel.GetCounselorLookup();
         BuildDropDowns();
         SetupAutoSuggestBox();
     }
@@ -38,9 +39,8 @@ public sealed partial class CreateClient : Page {
     // =========================
     // UI Setup
     // =========================
-    private async void GetCounselorSummaries() {
-        _counselors = await AppServices.CounselorsViewModel.GetCounselors();
-    }
+
+
     private void BuildDropDowns() {
         BuildStateDrowdown();
         BenefitDropDown.Flyout = BuildFlyout(Benefit.All);
@@ -178,7 +178,7 @@ public sealed partial class CreateClient : Page {
     private void CounselorAutoSuggest_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) {
             var query = sender.Text.Trim();
-            var suggestions = _counselors
+            var suggestions = _viewModel.Counselors
                 .Where(c => c.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .ToList();
 
@@ -187,8 +187,8 @@ public sealed partial class CreateClient : Page {
     }
 
     private void CounselorAutoSuggest_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args) {
-        if (args.SelectedItem is CounselorSummary selectedCounselor) {
-            var result = _counselors.FirstOrDefault(c => c.Id == selectedCounselor.Id);
+        if (args.SelectedItem is CounselorLookup selectedCounselor) {
+            var result = _viewModel.Counselors.FirstOrDefault(c => c.Id == selectedCounselor.Id);
             if (result != null) {
                 UpdateSelectedCounselor(result);
                 sender.Text = result.ToString(); // display chosen Name
@@ -197,12 +197,12 @@ public sealed partial class CreateClient : Page {
     }
 
     private void CounselorAutoSuggest_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
-        if (args.ChosenSuggestion is CounselorSummary chosenCounselor) {
-            var result = _counselors.FirstOrDefault(c => c.Id == chosenCounselor.Id);
+        if (args.ChosenSuggestion is CounselorLookup chosenCounselor) {
+            var result = _viewModel.Counselors.FirstOrDefault(c => c.Id == chosenCounselor.Id);
             if (result != null) { UpdateSelectedCounselor(result); }
         } else if (!string.IsNullOrWhiteSpace(args.QueryText)) {
             // Optional: match typed text even if not chosen from suggestions
-            var result = _counselors.FirstOrDefault(c => c.Name.Equals(args.QueryText, StringComparison.OrdinalIgnoreCase));
+            var result = _viewModel.Counselors.FirstOrDefault(c => c.Name.Equals(args.QueryText, StringComparison.OrdinalIgnoreCase));
             if (result != null) { UpdateSelectedCounselor(result); }
         }
     }
@@ -340,7 +340,7 @@ public sealed partial class CreateClient : Page {
         }
     }
 
-    private void UpdateSelectedCounselor(CounselorSummary counselor) {
+    private void UpdateSelectedCounselor(CounselorLookup counselor) {
         _viewModel.CounselorID = counselor.Id;
         _viewModel.CounselorName = counselor.Name;
     }

@@ -1,6 +1,6 @@
 ﻿namespace CDO.Core.DTOs.Counselors;
 
-public record class CounselorSummary(
+public record CounselorSummary(
     int Id,
     string Name,
     int? CaseLoadID,

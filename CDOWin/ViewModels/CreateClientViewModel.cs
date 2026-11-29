@@ -1,20 +1,24 @@
 ﻿using CDO.Core.DTOs.Clients;
+using CDO.Core.DTOs.Counselors;
 using CDO.Core.ErrorHandling;
 using CDO.Core.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 
 namespace CDOWin.ViewModels;
 
-public partial class CreateClientViewModel(IClientService service) : ObservableObject {
+public partial class CreateClientViewModel(ICounselorService counselorService, IClientService service) : ObservableObject {
 
     // =========================
     // Dependencies
     // =========================
     private readonly IClientService _service = service;
+    private readonly ICounselorService _counselorService = counselorService;
+    public List<CounselorLookup> Counselors = [];
 
 
     // =========================
@@ -114,6 +118,10 @@ public partial class CreateClientViewModel(IClientService service) : ObservableO
     // =========================
     // CRUD Methods
     // =========================
+    public async void GetCounselorLookup() {
+        Counselors = await _counselorService.GetCounselorLookupAsync() ?? [];
+    }
+
     public async Task<Result<ClientDetail>> CreateClientAsync() {
         if (FirstName == null
             || LastName == null

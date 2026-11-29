@@ -30,7 +30,7 @@ public class DataCoordinator {
     // Public Fields
     // =========================
     public CachedList<ClientStub> Clients { get; } = new();
-    public CachedList<CounselorSummary> Counselors { get; } = new();
+    public CachedList<CounselorStub> Counselors { get; } = new();
     public CachedList<EmployerSummary> Employers { get; } = new();
     public CachedList<PlacementSummary> Placements { get; } = new();
     public CachedList<ReminderDetail> Reminders { get; } = new();
@@ -93,9 +93,9 @@ public class DataCoordinator {
         return Clients.Data ?? [];
     }
 
-    public async Task<IReadOnlyList<CounselorSummary>> GetCounselorsAsync(bool force = false) {
+    public async Task<IReadOnlyList<CounselorStub>> GetCounselorsAsync(string? query, bool force = false) {
         if (force || Counselors.IsStale(CounselorTTL)) {
-            var data = await _counselors.GetAllCounselorsAsync();
+            var data = await _counselors.GetCounselorStubsAsync(query);
             if (data != null) Counselors.Update(data);
         }
 

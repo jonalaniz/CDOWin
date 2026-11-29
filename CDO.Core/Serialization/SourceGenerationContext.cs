@@ -36,6 +36,8 @@ namespace CDO.Core.Serialization;
 
 [JsonSerializable(typeof(CounselorSummary))]
 [JsonSerializable(typeof(List<CounselorSummary>))]
+[JsonSerializable(typeof(List<CounselorStub>))]
+[JsonSerializable(typeof(List<CounselorLookup>))]
 
 [JsonSerializable(typeof(Employer))]
 [JsonSerializable(typeof(List<Employer>))]

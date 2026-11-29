@@ -20,6 +20,7 @@ public static class Endpoints {
 
     // Counselor Endpoints
     public const string Counselors = "/api/counselors";
+    public const string CounselorLookups = $"{Counselors}/lookup";
     public static string Counselor(int id) => $"{Counselors}/{id}";
 
     // Employer Endpoints

@@ -68,7 +68,7 @@ public sealed partial class CounselorsPage : Page {
     }
 
     private void ListView_ItemClick(object sender, ItemClickEventArgs e) {
-        if (e.ClickedItem is CounselorSummary counselor) {
+        if (e.ClickedItem is CounselorStub counselor) {
             _ = _viewModel.LoadSelectedCounselorAsync(counselor.Id);
         }
     }

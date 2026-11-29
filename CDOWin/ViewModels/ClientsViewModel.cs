@@ -234,7 +234,6 @@ public partial class ClientsViewModel : ObservableObject {
             await Task.Delay(150, token);
             if (token.IsCancellationRequested) return;
 
-            // Here we will add the active & searchQuery
             var query = SearchQuery.Trim();
             var snapshot = await _dataCoordinator.GetClientsAsync(query, FilterByActive, force);
             if (token.IsCancellationRequested) return;

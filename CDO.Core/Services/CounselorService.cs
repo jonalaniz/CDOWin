@@ -12,8 +12,14 @@ public class CounselorService(INetworkService network) : ICounselorService {
     // -----------------------------
     // GET
     // -----------------------------
-    public Task<List<CounselorSummary>?> GetAllCounselorsAsync() {
-        return _network.GetAsync<List<CounselorSummary>>(Endpoints.Counselors);
+    public Task<List<CounselorStub>?> GetCounselorStubsAsync(string? query) {
+        var endpoint = Endpoints.Counselors;
+        if (!query.IsWhiteSpace()) { endpoint += $"?query={query}"; }
+        return _network.GetAsync<List<CounselorStub>>(endpoint);
+    }
+
+    public Task<List<CounselorLookup>?> GetCounselorLookupAsync() {
+        return _network.GetAsync<List<CounselorLookup>>(Endpoints.CounselorLookups);
     }
 
     public Task<CounselorDetail?> GetCounselorAsync(int id) {

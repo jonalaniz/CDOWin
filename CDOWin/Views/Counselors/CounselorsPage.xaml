@@ -62,7 +62,7 @@
                       ItemsSource="{x:Bind _viewModel.Filtered, Mode=OneWay}"
                       ItemClick="ListView_ItemClick">
                 <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="counselors:CounselorSummary">
+                    <DataTemplate x:DataType="counselors:CounselorStub">
                         <Grid Margin="0,10,8,12">
                             <Grid.RowDefinitions>
                                 <RowDefinition/>

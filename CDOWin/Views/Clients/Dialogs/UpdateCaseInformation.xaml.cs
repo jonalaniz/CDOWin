@@ -17,7 +17,7 @@ public sealed partial class UpdateCaseInformation : Page {
     // =========================
     // Dependencies
     // =========================
-    private List<CounselorSummary> _counselors = [];
+    private List<CounselorLookup> _counselors = [];
     private readonly ClientUpdateViewModel _viewModel;
 
     // =========================
@@ -26,7 +26,7 @@ public sealed partial class UpdateCaseInformation : Page {
     public UpdateCaseInformation(ClientUpdateViewModel viewModel) {
         _viewModel = viewModel;
         InitializeComponent();
-        GetCounselorSummaries();
+        GetCounselorStubs();
         BuildDropDowns();
         SetupAutoSuggestBox();
         SetupDatePicker();
@@ -35,8 +35,8 @@ public sealed partial class UpdateCaseInformation : Page {
     // =========================
     // UI Setup
     // =========================
-    private async void GetCounselorSummaries() {
-        _counselors = await AppServices.CounselorsViewModel.GetCounselors();
+    private async void GetCounselorStubs() {
+        _counselors = await AppServices.CounselorService.GetCounselorLookupAsync() ?? [];
     }
 
     private void BuildDropDowns() {
@@ -107,7 +107,7 @@ public sealed partial class UpdateCaseInformation : Page {
     }
 
     private void CounselorAutoSuggest_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args) {
-        if (args.SelectedItem is CounselorSummary selectedCounselor) {
+        if (args.SelectedItem is CounselorLookup selectedCounselor) {
             var result = _counselors.FirstOrDefault(c => c.Id == selectedCounselor.Id);
             if (result != null) {
                 UpdateSelectedCounselor(result);
@@ -117,7 +117,7 @@ public sealed partial class UpdateCaseInformation : Page {
     }
 
     private void CounselorAutoSuggest_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
-        if (args.ChosenSuggestion is CounselorSummary chosenCounselor) {
+        if (args.ChosenSuggestion is CounselorLookup chosenCounselor) {
             var counselor = _counselors.FirstOrDefault(c => c.Id == chosenCounselor.Id);
             if (counselor != null) { UpdateSelectedCounselor(counselor); }
         } else if (!string.IsNullOrWhiteSpace(args.QueryText)) {
@@ -164,7 +164,7 @@ public sealed partial class UpdateCaseInformation : Page {
         }
     }
 
-    private void UpdateSelectedCounselor(CounselorSummary counselor) {
+    private void UpdateSelectedCounselor(CounselorLookup counselor) {
         // Update Labels
         CPhone.Value = counselor.Phone ?? "";
         CEmail.Value = counselor.Email ?? "";

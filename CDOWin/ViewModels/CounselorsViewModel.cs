@@ -36,13 +36,13 @@ public partial class CounselorsViewModel : ObservableObject {
     // =========================
 
     [ObservableProperty]
-    public partial ObservableCollection<CounselorSummary> Filtered { get; private set; } = [];
+    public partial ObservableCollection<CounselorStub> Filtered { get; private set; } = [];
 
     [ObservableProperty]
     public partial CounselorDetail? Selected { get; set; }
 
     [ObservableProperty]
-    public partial CounselorSummary? SelectedSummary { get; set; }
+    public partial CounselorStub? SelectedSummary { get; set; }
 
     [ObservableProperty]
     public partial ObservableCollection<ClientSummary> Clients { get; private set; } = [];
@@ -71,7 +71,7 @@ public partial class CounselorsViewModel : ObservableObject {
     // =========================
     // Property Change Methods
     // =========================
-    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync();
+    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync(force: true);
 
     private void OnRequestSelectedCounselorChange(int counselorId) {
         if (Selected != null && Selected.Id == counselorId) return;
@@ -84,8 +84,8 @@ public partial class CounselorsViewModel : ObservableObject {
     // =========================
 
     // Get method for CreateCounselor.xaml.cs
-    public async Task<List<CounselorSummary>> GetCounselors() {
-        var counselors = await _dataCoordinator.GetCounselorsAsync();
+    public async Task<List<CounselorStub>> GetCounselors() {
+        var counselors = await _dataCoordinator.GetCounselorsAsync(SearchQuery);
         return counselors.ToList();
     }
 
@@ -144,31 +144,14 @@ public partial class CounselorsViewModel : ObservableObject {
             await Task.Delay(150, token);
             if (token.IsCancellationRequested) return;
 
-            var snapshot = await _dataCoordinator.GetCounselorsAsync(force);
+            var query = SearchQuery.Trim();
+            var snapshot = await _dataCoordinator.GetCounselorsAsync(query, force);
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = Selected?.Id;
 
-            if (string.IsNullOrWhiteSpace(SearchQuery)) {
-                OnUI(() => {
-                    Filtered = new ObservableCollection<CounselorSummary>(
-                        snapshot.OrderBy(s => s.Name)
-                        );
-                    ReSelect(previousSelection);
-                });
-                return;
-            }
-
-            var query = SearchQuery.Trim();
-            var result = snapshot.Where(c =>
-            (c.Name ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-            (c.CaseLoadID.ToString() ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-            (c.SecretaryName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-            (c.Email ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
-            );
-
             OnUI(() => {
-                Filtered = new ObservableCollection<CounselorSummary>(result);
+                Filtered = new ObservableCollection<CounselorStub>(snapshot);
                 ReSelect(previousSelection);
             });
         } catch (OperationCanceledException) { }
@@ -176,9 +159,9 @@ public partial class CounselorsViewModel : ObservableObject {
 
     private void RemoveDeletedCounselor(int id) {
         // Update our cache
-        _ = _dataCoordinator.GetCounselorsAsync(force: true);
+        _ = _dataCoordinator.GetCounselorsAsync(SearchQuery, force: true);
 
-        if (Filtered.FirstOrDefault(c => c.Id == id) is CounselorSummary counselor) {
+        if (Filtered.FirstOrDefault(c => c.Id == id) is CounselorStub counselor) {
             Filtered.Remove(counselor);
             Selected = null;
             SelectedSummary = null;
@@ -192,7 +175,7 @@ public partial class CounselorsViewModel : ObservableObject {
 
     private void ReSelect(int? id) {
         if (id == null) return;
-        if (Filtered.FirstOrDefault(c => c.Id == id) is CounselorSummary selected)
+        if (Filtered.FirstOrDefault(c => c.Id == id) is CounselorStub selected)
             SelectedSummary = selected;
     }
 }

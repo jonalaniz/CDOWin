@@ -2,29 +2,31 @@
 using CDO.Core.ErrorHandling;
 using CDO.Core.Models;
 
-namespace CDO.Core.Interfaces {
-    public interface ICounselorService {
+namespace CDO.Core.Interfaces;
 
-        // -----------------------------
-        // GET Methods
-        // -----------------------------
-        public Task<List<CounselorSummary>?> GetAllCounselorsAsync();
+public interface ICounselorService {
 
-        public Task<CounselorDetail?> GetCounselorAsync(int id);
+    // -----------------------------
+    // GET Methods
+    // -----------------------------
+    public Task<List<CounselorStub>?> GetCounselorStubsAsync(string? query);
 
-        // -----------------------------
-        // POST Methods
-        // -----------------------------
-        public Task<Result<Counselor>> CreateCounselorAsync(NewCounselor dto);
+    public Task<List<CounselorLookup>?> GetCounselorLookupAsync();
 
-        // -----------------------------
-        // PATCH Methods
-        // -----------------------------
-        public Task<Result> UpdateCounselorAsync(int id, CounselorUpdate dto);
+    public Task<CounselorDetail?> GetCounselorAsync(int id);
 
-        // -----------------------------
-        // DELETE Methods
-        // -----------------------------
-        public Task<Result> DeleteCounselorAsync(int id);
-    }
+    // -----------------------------
+    // POST Methods
+    // -----------------------------
+    public Task<Result<Counselor>> CreateCounselorAsync(NewCounselor dto);
+
+    // -----------------------------
+    // PATCH Methods
+    // -----------------------------
+    public Task<Result> UpdateCounselorAsync(int id, CounselorUpdate dto);
+
+    // -----------------------------
+    // DELETE Methods
+    // -----------------------------
+    public Task<Result> DeleteCounselorAsync(int id);
 }

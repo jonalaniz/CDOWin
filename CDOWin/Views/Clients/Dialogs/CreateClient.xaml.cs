@@ -10,8 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-
-
 namespace CDOWin.Views.Clients.Dialogs;
 
 public sealed partial class CreateClient : Page {
@@ -20,7 +18,6 @@ public sealed partial class CreateClient : Page {
     // Dependencies
     // =========================
     private readonly CreateClientViewModel _viewModel;
-    private readonly ICounselorService _service;
     private readonly List<State> _states = AppServices.StatesViewModel.GetStates();
 
 

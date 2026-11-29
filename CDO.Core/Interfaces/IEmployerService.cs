@@ -2,30 +2,30 @@
 using CDO.Core.ErrorHandling;
 using CDO.Core.Models;
 
-namespace CDO.Core.Interfaces {
-    public interface IEmployerService {
+namespace CDO.Core.Interfaces;
 
-        // -----------------------------
-        // GET Methods
-        // -----------------------------
-        public Task<List<EmployerSummary>?> GetAllEmployerSummariesAsync();
-        public Task<List<Employer>?> GetAllEmployersAsync();
+public interface IEmployerService {
 
-        public Task<Employer?> GetEmployerAsync(int id);
+    // -----------------------------
+    // GET Methods
+    // -----------------------------
+    public Task<List<EmployerSummary>?> GetAllEmployerSummariesAsync();
+    public Task<List<Employer>?> GetAllEmployersAsync();
 
-        // -----------------------------
-        // POST Methods
-        // -----------------------------
-        public Task<Result<Employer>> CreateEmployerAsync(EmployerDTO dto);
+    public Task<Employer?> GetEmployerAsync(int id);
 
-        // -----------------------------
-        // PATCH Methods
-        // -----------------------------
-        public Task<Result> UpdateEmployerAsync(int id, EmployerDTO dto);
+    // -----------------------------
+    // POST Methods
+    // -----------------------------
+    public Task<Result<Employer>> CreateEmployerAsync(EmployerDTO dto);
 
-        // -----------------------------
-        // DELETE Methods
-        // -----------------------------
-        public Task<Result> DeleteEmployerAsync(int id);
-    }
+    // -----------------------------
+    // PATCH Methods
+    // -----------------------------
+    public Task<Result> UpdateEmployerAsync(int id, EmployerDTO dto);
+
+    // -----------------------------
+    // DELETE Methods
+    // -----------------------------
+    public Task<Result> DeleteEmployerAsync(int id);
 }

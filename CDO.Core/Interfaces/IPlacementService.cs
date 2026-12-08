@@ -8,7 +8,7 @@ public interface IPlacementService {
     // -----------------------------
     // GET Methods
     // -----------------------------
-    public Task<List<PlacementSummary>?> GetAllPlacementSummariesAsync();
+    public Task<List<PlacementSummary>?> GetAllPlacementSummariesAsync(string? query, bool active);
 
     public Task<PlacementDetail?> GetPlacementAsync(int id);
 

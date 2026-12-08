@@ -8,7 +8,7 @@ public interface IServiceAuthorizationService {
     // -----------------------------
     // GET Methods
     // -----------------------------
-    public Task<List<SASummary>?> GetAllServiceAuthorizationsAsync();
+    public Task<List<SASummary>?> GetAllServiceAuthorizationsAsync(string? query, bool active);
 
     public Task<SADetail?> GetServiceAuthorizationAsync(int id);
 

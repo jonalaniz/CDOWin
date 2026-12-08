@@ -49,7 +49,7 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
     public partial string SearchQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsFiltered { get; set; } = true;
+    public partial bool FilterByActive { get; set; } = true;
 
     // =========================
     // Constructor
@@ -71,8 +71,8 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
     // =========================
     // Property Change Methods
     // =========================
-    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync();
-    partial void OnIsFilteredChanged(bool value) => _ = RefreshAsync();
+    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync(force: true);
+    partial void OnFilterByActiveChanged(bool value) => _ = RefreshAsync(force: true);
 
     // =========================
     // Public Methods
@@ -130,6 +130,7 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
     // =========================
     public async Task RefreshAsync(bool force = false) {
         _filterCts?.Cancel();
+        _filterCts?.Dispose();
         _filterCts = new CancellationTokenSource();
         var token = _filterCts.Token;
 
@@ -137,23 +138,13 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
             await Task.Delay(150, token);
             if (token.IsCancellationRequested) return;
 
-            var snapshot = await _dataCoordinator.GetSAsAsync(force);
+            var query = SearchQuery.Trim();
+            var snapshot = await _dataCoordinator.GetSAsAsync(query, FilterByActive, force);
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = SelectedSummary?.Id;
 
-            snapshot = IsFiltered ? snapshot.Where(r => r.Active).ToList() : snapshot;
             snapshot = Reversed ? snapshot.OrderByDescending(o => o.EndDate).ToList() : snapshot.OrderBy(o => o.EndDate).ToList();
-
-            if (!string.IsNullOrWhiteSpace(SearchQuery)) {
-                var query = SearchQuery.Trim();
-                snapshot = snapshot.Where(i =>
-                i.ClientName.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                i.CounselorName.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                i.ServiceAuthorizationNumber.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                i.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                ).ToList();
-            }
 
             OnUI(() => {
                 Filtered = new ObservableCollection<SASummary>(snapshot);
@@ -164,7 +155,8 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
 
     private void RemoveDeletedSA(int id) {
         // Update our cache
-        _ = _dataCoordinator.GetSAsAsync(force: true);
+        // TODO: Create a service for this
+        _ = _dataCoordinator.GetSAsAsync(null, true);
 
         if (Filtered.FirstOrDefault(s => s.Id == id) is SASummary sa) {
             Filtered.Remove(sa);

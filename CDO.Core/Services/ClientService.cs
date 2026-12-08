@@ -17,7 +17,7 @@ public class ClientService(INetworkService network) : IClientService {
     }
 
     public Task<List<ClientStub>?> GetClientStubsAsync(string? query, bool active) {
-        var endpoint = Endpoints.Clients + $"?";
+        var endpoint = Endpoints.Clients + "?";
         if (active == true) { endpoint += $"active={active}&"; }
         if (!query.IsWhiteSpace()) { endpoint += $"query={query}"; }
         return _network.GetAsync<List<ClientStub>>(endpoint);

@@ -50,7 +50,7 @@ public partial class PlacementsViewModel : ObservableObject {
     public partial string SearchQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsFiltered { get; set; } = true;
+    public partial bool FilterByActive { get; set; } = true;
 
     // =========================
     // Constructor
@@ -78,13 +78,13 @@ public partial class PlacementsViewModel : ObservableObject {
     // =========================
     // Property Change Methods
     // =========================
-    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync();
-    partial void OnIsFilteredChanged(bool value) => _ = RefreshAsync();
+    partial void OnSearchQueryChanged(string value) => _ = RefreshAsync(force: true);
+    partial void OnFilterByActiveChanged(bool value) => _ = RefreshAsync(force: true);
 
-    private void OnRequestSelectedPlacementChange(int placementID) {
+    private async void OnRequestSelectedPlacementChange(int placementID) {
         if (Selected != null && Selected.Id == placementID) return;
         SearchQuery = string.Empty;
-        RefreshAsync();
+        await RefreshAsync(force: true);
         _ = LoadSelectedPlacementAsync(placementID);
     }
 
@@ -146,23 +146,13 @@ public partial class PlacementsViewModel : ObservableObject {
             await Task.Delay(150, token);
             if (token.IsCancellationRequested) return;
 
-            var snapshot = await _dataCoordinator.GetPlacementSummariesAsync(force);
+            var query = SearchQuery.Trim();
+            var snapshot = await _dataCoordinator.GetPlacementSummariesAsync(query, FilterByActive, force);
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = Selected?.Id;
 
-            snapshot = IsFiltered ? snapshot.Where(i => i.Active == true).ToList() : snapshot;
             snapshot = Reversed ? snapshot.OrderByDescending(p => p.HireDate).ToList() : snapshot.OrderBy(p => p.HireDate).ToList();
-
-            if (!string.IsNullOrWhiteSpace(SearchQuery)) {
-                var query = SearchQuery.Trim();
-                snapshot = snapshot.Where(r =>
-                (r.ClientName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (r.EmployerName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (r.SupervisorName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                (r.Position ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                ).ToList();
-            }
 
             OnUI(() => {
                 Filtered = new ObservableCollection<PlacementSummary>(snapshot);
@@ -175,7 +165,7 @@ public partial class PlacementsViewModel : ObservableObject {
         // Update our cache
 
         // TODO: Create a service for this.
-        // _ = _dataCoordinator.GetClientsAsync(force: true);
+        _dataCoordinator.Clients.Invalidate();
 
         if (Filtered.FirstOrDefault(p => p.Id == id) is PlacementSummary placement) {
             Filtered.Remove(placement);

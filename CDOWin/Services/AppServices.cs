@@ -161,8 +161,8 @@ public static class AppServices {
     }
 
     public static async Task LoadSecondaryDataAsync() {
-        _ = DataCoordinator.GetSAsAsync();
-        _ = DataCoordinator.GetPlacementSummariesAsync();
+        _ = DataCoordinator.GetSAsAsync(null, true);
+        _ = DataCoordinator.GetPlacementSummariesAsync(null, true);
         _ = StatesViewModel.LoadStatesAsync();
     }
 

@@ -111,9 +111,9 @@ public class DataCoordinator {
         return Employers.Data ?? [];
     }
 
-    public async Task<IReadOnlyList<PlacementSummary>> GetPlacementSummariesAsync(bool force = false) {
+    public async Task<IReadOnlyList<PlacementSummary>> GetPlacementSummariesAsync(string? query, bool active, bool force = false) {
         if (force || Placements.IsStale(PlacementTTL)) {
-            var data = await _placements.GetAllPlacementSummariesAsync();
+            var data = await _placements.GetAllPlacementSummariesAsync(query, active);
             if (data != null) Placements.Update(data);
         }
 
@@ -129,9 +129,9 @@ public class DataCoordinator {
         return Reminders.Data ?? [];
     }
 
-    public async Task<IReadOnlyList<SASummary>> GetSAsAsync(bool force = false) {
+    public async Task<IReadOnlyList<SASummary>> GetSAsAsync(string? query, bool active, bool force = false) {
         if (force || SAs.IsStale(SATTL)) {
-            var data = await _sas.GetAllServiceAuthorizationsAsync();
+            var data = await _sas.GetAllServiceAuthorizationsAsync(query, active);
             if (data != null) SAs.Update(data);
         }
 

@@ -11,8 +11,11 @@ public class ServiceAuthorizationService(INetworkService network) : IServiceAuth
     // -----------------------------
     // GET
     // -----------------------------
-    public Task<List<SASummary>?> GetAllServiceAuthorizationsAsync() {
-        return _network.GetAsync<List<SASummary>>(Endpoints.ServiceAuthorizations);
+    public Task<List<SASummary>?> GetAllServiceAuthorizationsAsync(string? query, bool active) {
+        var endpoint = Endpoints.ServiceAuthorizations + "?";
+        if (active == true) { endpoint += $"active={active}&"; }
+        if (!query.IsWhiteSpace()) { endpoint += $"query={query}"; }
+        return _network.GetAsync<List<SASummary>>(endpoint);
     }
 
     public Task<SADetail?> GetServiceAuthorizationAsync(int id) {

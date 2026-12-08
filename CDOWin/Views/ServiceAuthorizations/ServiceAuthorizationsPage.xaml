@@ -54,8 +54,8 @@
                 <AppBarToggleButton Width="56"
                                     IsCompact="False"
                                     ToolTipService.ToolTip="Filter Active" 
-                                    IsChecked="{x:Bind _viewModel.IsFiltered, Mode=TwoWay}">
-                    <FontIcon Foreground="{x:Bind _viewModel.IsFiltered, Mode=OneWay, Converter={StaticResource BoolSolidBrushConverter}}"
+                                    IsChecked="{x:Bind _viewModel.FilterByActive, Mode=TwoWay}">
+                    <FontIcon Foreground="{x:Bind _viewModel.FilterByActive, Mode=OneWay, Converter={StaticResource BoolSolidBrushConverter}}"
                               Glyph="&#xE71C;"/>
                 </AppBarToggleButton>
             </CommandBar>

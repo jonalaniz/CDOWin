@@ -158,7 +158,7 @@ public partial class EmployersViewModel : ObservableObject {
 
     private void RemoveDeletedEmployer(int id) {
         // Update our cache
-        _ = _dataCoordinator.GetPlacementSummariesAsync(force: true);
+        _dataCoordinator.Placements.Invalidate();
 
         if (Filtered.FirstOrDefault(p => p.Id == id) is EmployerSummary employer) {
             Filtered.Remove(employer);

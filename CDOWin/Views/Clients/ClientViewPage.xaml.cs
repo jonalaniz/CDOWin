@@ -189,8 +189,8 @@ public sealed partial class ClientViewPage : Page {
 
         if (!placementResult.IsSuccess) return;
 
-        _ = AppServices.DataCoordinator.GetPlacementSummariesAsync(force: true);
-        _ = AppServices.DataCoordinator.GetEmployerSummariesAsync(force: true);
+        AppServices.DataCoordinator.Placements.Invalidate();
+        AppServices.DataCoordinator.Employers.Invalidate();
         _ = _viewModel.ReloadClientAsync();
     }
 

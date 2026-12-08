@@ -11,8 +11,11 @@ public class PlacementService(INetworkService network) : IPlacementService {
     // -----------------------------
     // GET
     // -----------------------------
-    public Task<List<PlacementSummary>?> GetAllPlacementSummariesAsync() {
-        return _network.GetAsync<List<PlacementSummary>>(Endpoints.Placements);
+    public Task<List<PlacementSummary>?> GetAllPlacementSummariesAsync(string? query, bool active) {
+        var endpoint = Endpoints.Placements + "?";
+        if (active == true) { endpoint += $"active={active}&"; }
+        if (!query.IsWhiteSpace()) { endpoint += $"query={query}"; }
+        return _network.GetAsync<List<PlacementSummary>>(endpoint);
     }
 
     public Task<PlacementDetail?> GetPlacementAsync(int id) {

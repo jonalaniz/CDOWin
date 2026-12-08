@@ -23,7 +23,7 @@ public partial class App : Application {
             await AppServices.InitializeServices(creds.UserName!, creds.Password!);
 
             // Show the loading splash screen
-            _windowManager.ShowSplash();
+            // _windowManager.ShowSplash();
 
             // Await the app to load
             var loaded = await AppServices.LoadDataAsync();

@@ -44,10 +44,13 @@ public partial class RemindersViewModel : ObservableObject {
     // UI State
     // =========================
     [ObservableProperty]
-    public partial ObservableCollection<ReminderDetail> Filtered { get; private set; } = [];
+    public partial ObservableCollection<ReminderDetail> FilteredList { get; private set; } = [];
 
     [ObservableProperty]
     public partial ObservableCollection<ReminderDetail> ClientSpecific { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string SearchQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string EndText { get; set; } = string.Empty;
@@ -110,10 +113,14 @@ public partial class RemindersViewModel : ObservableObject {
             .ToList();
     }
 
+    partial void OnFilteredByActiveChanged(bool value) => ApplyFilter();
+
+    partial void OnSearchQueryChanged(string value) => ApplyFilter();
+
     public void RequestClient(int clientID) => _selectionService.RequestSelectedClient(clientID);
 
     public void DeferDate(int id, int days) {
-        var reminder = Filtered.FirstOrDefault(r => r.Id == id);
+        var reminder = FilteredList.FirstOrDefault(r => r.Id == id);
         if (reminder != null) {
             var update = new ReminderUpdate { ActionDate = reminder.ActionDate.AddDays(days) };
             _ = UpdateReminderAsync(id, update);
@@ -121,7 +128,7 @@ public partial class RemindersViewModel : ObservableObject {
     }
 
     public void ToggleCompleted(int id) {
-        var reminder = Filtered.FirstOrDefault(r => r.Id == id);
+        var reminder = FilteredList.FirstOrDefault(r => r.Id == id);
         if (reminder != null) {
             var update = new ReminderUpdate { Completed = !reminder.Completed };
             _ = UpdateReminderAsync(id, update);
@@ -263,9 +270,24 @@ public partial class RemindersViewModel : ObservableObject {
             _ => []
         };
 
-        Filtered.Clear();
-        foreach (var reminder in source)
-            Filtered.Add(reminder);
+        FilteredList.Clear();
+
+        foreach (var reminder in source) {
+            if (!FilteredByActive)
+                FilteredList.Add(reminder);
+            else
+                if (!reminder.Completed) { FilteredList.Add(reminder); }
+        }
+
+        // Piss
+        if(!string.IsNullOrWhiteSpace(SearchQuery)) {
+            var query = SearchQuery.Trim();
+            var list = FilteredList.Where(r =>
+            (r.Text ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            ).ToList();
+
+            FilteredList = new ObservableCollection<ReminderDetail>(list);
+        }
 
         UpdateEndText();
     }
@@ -283,7 +305,7 @@ public partial class RemindersViewModel : ObservableObject {
     }
 
     private void UpdateEndText() {
-        EndText = Filtered.Count == 0
+        EndText = FilteredList.Count == 0
             ? "There are no Reminders 静か"
             : "We have reached the end of the list 和";
     }

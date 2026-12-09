@@ -40,8 +40,9 @@
                 <SelectorBarItem Text="Date" IsEnabled="True" Tag="{x:Bind reminders:RemindersFilter.Date}"/>
             </SelectorBar>
 
-            <TextBox Grid.Row="1" 
-                     Margin="4" PlaceholderText="Search Reminders"/>
+            <TextBox Grid.Row="1" Margin="4"
+                     PlaceholderText="Search Reminders"
+                     Text="{x:Bind _viewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         </Grid>
 
         <!-- Reminders List -->
@@ -51,7 +52,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ItemsRepeater Grid.Row="0" ItemsSource="{x:Bind _viewModel.Filtered, Mode=OneWay}" HorizontalAlignment="Stretch">
+                <ItemsRepeater Grid.Row="0" ItemsSource="{x:Bind _viewModel.FilteredList, Mode=OneWay}" HorizontalAlignment="Stretch">
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="dto:ReminderDetail">
                             
@@ -73,8 +74,9 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="0" FontSize="14" 
-                                                   FontWeight="Bold" Text="{x:Bind ClientName}"/>
+                                        <TextBlock Grid.Column="0" FontSize="14" Margin="0,0,4,0"
+                                                   FontWeight="Bold" Text="{x:Bind ClientName}"
+                                                   TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="1" FontSize="14" 
                                                    FontWeight="Normal" Text="{x:Bind LocalDate}"/>
                                     </Grid>
@@ -141,12 +143,12 @@
             </Button>
             
             <TextBlock Grid.Column="1" Style="{StaticResource ListStatusBarStyle}">
-                <Run Text="{x:Bind _viewModel.Filtered.Count, Mode=OneWay}"/>
+                <Run Text="{x:Bind _viewModel.FilteredList.Count, Mode=OneWay}"/>
                 <Run Text="Reminders"/>
             </TextBlock>
 
             <ToggleButton Grid.Column="2" Margin="2,2" Padding="3"
-                          IsChecked="{x:Bind _viewModel.FilteredByActive, Mode=TwoWay}" ToolTipService.ToolTip="Filter Active">
+                          IsChecked="{x:Bind _viewModel.FilteredByActive, Mode=TwoWay}" ToolTipService.ToolTip="Filter by Completed">
                 <FontIcon Glyph="&#xE71C;" Foreground="{x:Bind _viewModel.FilteredByActive, Mode=OneWay, Converter={StaticResource BoolSolidBrushConverter}}"/>
             </ToggleButton>
         </Grid>

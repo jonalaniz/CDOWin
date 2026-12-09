@@ -41,7 +41,7 @@
             </SelectorBar>
 
             <TextBox Grid.Row="1" Margin="4"
-                     PlaceholderText="Search Reminders"
+                     PlaceholderText="Filter Reminders"
                      Text="{x:Bind _viewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         </Grid>
 

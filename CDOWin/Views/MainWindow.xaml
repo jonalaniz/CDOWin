@@ -38,7 +38,7 @@
         </TitleBar>
 
         <!-- Left Column: Sidebar -->
-        <Frame Grid.Row="1" Grid.Column="0" Width="320"
+        <Frame Grid.Row="1" Grid.Column="0" Width="316"
                x:Name="SidebarFrame" IsNavigationStackEnabled="False"/>
 
         <!-- Right Column: Selector + Content -->

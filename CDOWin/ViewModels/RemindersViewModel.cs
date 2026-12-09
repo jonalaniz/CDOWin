@@ -280,7 +280,7 @@ public partial class RemindersViewModel : ObservableObject {
         }
 
         // Piss
-        if(!string.IsNullOrWhiteSpace(SearchQuery)) {
+        if (!string.IsNullOrWhiteSpace(SearchQuery)) {
             var query = SearchQuery.Trim();
             var list = FilteredList.Where(r =>
             (r.Text ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)

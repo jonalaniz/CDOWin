@@ -79,16 +79,13 @@ public sealed partial class UpdateCaseInformation : Page {
     // Property Change Methods
     // =========================
     private void StartDatePicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args) {
-        if (_viewModel.OriginalClient.StartDate is DateTime startDate) {
-            if (startDate == StartDatePicker.Date)
-                return;
+        // Check if a StartDate exists and if it is the same as the chosen date
+        if (_viewModel.OriginalClient.StartDate is DateTime startDate && startDate == sender.Date) return;
 
-            if (sender is CalendarDatePicker picker && picker.Date is DateTimeOffset offset) {
-                // We call DateTime.Date to get the Date with the time zeroed out then
-                // .ToUniversalTime to ensure it si in the correct format for the API
-                Debug.WriteLine(offset.Date.ToUniversalTime());
-                _viewModel.UpdatedClient.StartDate = offset.DateTime.Date.ToUniversalTime();
-            }
+        if (sender.Date is DateTimeOffset offset) {
+            // We call DateTime.Date to get the Date with the time zeroed out then
+            // .ToUniversalTime to ensure it si in the correct format for the API
+            _viewModel.UpdatedClient.StartDate = offset.DateTime.Date.ToUniversalTime();
         }
     }
 

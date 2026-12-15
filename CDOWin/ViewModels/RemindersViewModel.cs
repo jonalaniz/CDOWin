@@ -56,7 +56,7 @@ public partial class RemindersViewModel : ObservableObject {
     public partial string EndText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool FilteredByActive { get; set; } = true;
+    public partial bool FilteredByActive { get; set; } = false;
 
     public RemindersFilter Filter {
         get => _filter;

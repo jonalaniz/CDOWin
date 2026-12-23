@@ -31,7 +31,6 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
     // =========================
     private CancellationTokenSource? _filterCts;
     private bool Reversed { get; set; } = true;
-    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -141,16 +140,14 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
 
             var query = SearchQuery.Trim();
             var snapshot = await _dataCoordinator.GetSAsAsync(query, FilterByActive, force);
-            var hash = snapshot.GetHashCode();
-
-            if (_dataHash == hash) return;
-            _dataHash = hash;
 
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = SelectedSummary?.Id;
 
             snapshot = Reversed ? snapshot.OrderByDescending(o => o.EndDate).ToList() : snapshot.OrderBy(o => o.EndDate).ToList();
+
+            if (snapshot.SequenceEqual(Filtered)) return;
 
             OnUI(() => {
                 Filtered = new ObservableCollection<SASummary>(snapshot);

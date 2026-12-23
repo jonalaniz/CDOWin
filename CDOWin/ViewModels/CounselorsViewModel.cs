@@ -30,7 +30,6 @@ public partial class CounselorsViewModel : ObservableObject {
     // Private Backing Fields
     // =========================
     private CancellationTokenSource? _filterCts;
-    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -147,14 +146,12 @@ public partial class CounselorsViewModel : ObservableObject {
 
             var query = SearchQuery.Trim();
             var snapshot = await _dataCoordinator.GetCounselorsAsync(query, force);
-            var hash = snapshot.GetHashCode();
-
-            if (_dataHash == hash) return;
-            _dataHash = hash;
 
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = Selected?.Id;
+
+            if (snapshot.SequenceEqual(Filtered)) return;
 
             OnUI(() => {
                 Filtered = new ObservableCollection<CounselorStub>(snapshot);

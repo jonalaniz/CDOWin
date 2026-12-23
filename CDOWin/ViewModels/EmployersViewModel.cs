@@ -29,7 +29,6 @@ public partial class EmployersViewModel : ObservableObject {
     // Private Backing Fields
     // =========================
     private CancellationTokenSource? _filterCts;
-    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -130,10 +129,6 @@ public partial class EmployersViewModel : ObservableObject {
             if (token.IsCancellationRequested) return;
 
             var snapshot = await _dataCoordinator.GetEmployerSummariesAsync(force);
-            var hash = snapshot.GetHashCode();
-
-            if (_dataHash == hash) return;
-            _dataHash = hash;
 
             if (token.IsCancellationRequested) return;
 
@@ -154,6 +149,8 @@ public partial class EmployersViewModel : ObservableObject {
             (e.SupervisorName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
             (e.Notes ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
             );
+
+            if (result.SequenceEqual(Filtered)) return;
 
             OnUI(() => {
                 Filtered = new ObservableCollection<EmployerSummary>(result);

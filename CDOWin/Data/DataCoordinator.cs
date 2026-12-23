@@ -41,11 +41,11 @@ public class DataCoordinator {
     // TTLs
     // =========================
     private static readonly TimeSpan ClientTTL = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan CounselorTTL = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan CounselorTTL = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan EmployerTTL = TimeSpan.FromHours(1);
-    private static readonly TimeSpan PlacementTTL = TimeSpan.FromHours(1);
+    private static readonly TimeSpan PlacementTTL = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan ReminderTTL = TimeSpan.FromSeconds(45);
-    private static readonly TimeSpan SATTL = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan SATTL = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan StateTTL = TimeSpan.FromDays(365);
 
     // =========================

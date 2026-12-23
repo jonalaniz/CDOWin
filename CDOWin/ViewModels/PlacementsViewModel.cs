@@ -30,8 +30,8 @@ public partial class PlacementsViewModel : ObservableObject {
     // Private Backing Fields
     // =========================
     private CancellationTokenSource? _filterCts;
-
     private bool Reversed { get; set; } = true;
+    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -148,6 +148,11 @@ public partial class PlacementsViewModel : ObservableObject {
 
             var query = SearchQuery.Trim();
             var snapshot = await _dataCoordinator.GetPlacementSummariesAsync(query, FilterByActive, force);
+            var hash = snapshot.GetHashCode();
+
+            if (_dataHash == hash) return;
+            _dataHash = hash;
+
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = Selected?.Id;

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,8 +30,8 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
     // Private Backing Fields
     // =========================
     private CancellationTokenSource? _filterCts;
-
     private bool Reversed { get; set; } = true;
+    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -140,6 +141,11 @@ public partial class ServiceAuthorizationsViewModel : ObservableObject {
 
             var query = SearchQuery.Trim();
             var snapshot = await _dataCoordinator.GetSAsAsync(query, FilterByActive, force);
+            var hash = snapshot.GetHashCode();
+
+            if (_dataHash == hash) return;
+            _dataHash = hash;
+
             if (token.IsCancellationRequested) return;
 
             int? previousSelection = SelectedSummary?.Id;

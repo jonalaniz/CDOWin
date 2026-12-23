@@ -36,9 +36,9 @@ public partial class RemindersViewModel : ObservableObject {
     private RemindersFilter _filter = RemindersFilter.All;
     private DispatcherTimer _refreshTimer;
     private DateTime _selectedDate = DateTime.Now;
-
     private bool delaying = false;
     private CancellationTokenSource _ctSource = new();
+    private int _dataHash = 0;
 
     // =========================
     // UI State
@@ -181,6 +181,10 @@ public partial class RemindersViewModel : ObservableObject {
         if (reminders == null) return;
 
         var snapshot = reminders.OrderBy(r => r.ActionDate).ToList().AsReadOnly();
+        var hash = snapshot.GetHashCode();
+
+        if (_dataHash == hash) return;
+        _dataHash = hash;
         _cache = snapshot;
 
         _dispatcher.TryEnqueue(ApplyFilter);

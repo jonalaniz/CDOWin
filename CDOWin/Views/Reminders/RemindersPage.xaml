@@ -8,7 +8,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:dto="using:CDO.Core.DTOs.Reminders"
     xmlns:reminders="using:CDOWin.Views.Reminders"
-    mc:Ignorable="d">
+    mc:Ignorable="d"
+    NavigationCacheMode="Required">
 
     <Grid>
         <Grid.RowDefinitions>
